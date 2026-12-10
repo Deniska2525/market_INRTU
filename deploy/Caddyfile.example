@@ -1,0 +1,15 @@
+# Прокси хоста с автоматическим TLS (Let's Encrypt). Подходит, если сервер доступен из интернета
+# и у вас есть домен. Если у вуза есть свой reverse proxy и корпоративный сертификат,
+# этот файл не нужен: используйте deploy/nginx-host.conf.example.
+#
+# Установка Caddy: https://caddyserver.com/docs/install
+# Замените домен и положите файл в /etc/caddy/Caddyfile
+showcase.example.edu {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8080
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+}

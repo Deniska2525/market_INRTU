@@ -1,0 +1,164 @@
+.user-menu {
+  position: relative;
+}
+
+.user-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+.user-trigger:hover {
+  background: var(--hover-bg);
+}
+
+.user-trigger:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+.user-avatar {
+  width: 32px;
+  height: 32px;
+  background: var(--primary-color);
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.user-name {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+/* Стрелка теперь SVG-иконка: размер задаётся в компоненте, цвет наследуется */
+.arrow {
+  color: var(--text-muted);
+  transition: transform 0.2s;
+}
+
+.arrow.open {
+  transform: rotate(180deg);
+}
+
+.dropdown {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 0.5rem;
+  background: var(--bg-card);
+  border-radius: 12px;
+  box-shadow: var(--shadow-md);
+  min-width: 200px;
+  overflow: hidden;
+  z-index: 1000;
+  border: 1px solid var(--border-color);
+}
+
+.welcome {
+  padding: 0.75rem 1rem;
+  background: var(--bg-tertiary);
+  color: var(--primary-color);
+  font-weight: 500;
+  font-size: 0.9rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+/* Пункт меню: иконка слева, подпись рядом.
+   justify-content: flex-start вместо space-between, иначе иконка и текст разъезжаются по краям */
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.7rem;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  text-align: left;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-secondary);
+  font: inherit;
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s;
+}
+
+.item-icon {
+  opacity: 0.75;
+  transition: opacity 0.2s;
+}
+
+.dropdown-item:hover .item-icon,
+.dropdown-item:focus-visible .item-icon {
+  opacity: 1;
+}
+
+.dropdown-item:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: -2px;
+}
+
+/* Значок со счётчиком прижимается вправо */
+.item-badge {
+  margin-left: auto;
+  background: var(--primary-color);
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 700;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dropdown-item:hover {
+  background: var(--hover-bg);
+  color: var(--text-primary);
+}
+
+.logout {
+  color: var(--danger-text);
+  border-top: 1px solid var(--border-color);
+}
+
+.logout:hover {
+  background: var(--danger-bg);
+  color: var(--danger-text);
+}
+
+/* Тёмная тема для dropdown */
+[data-theme="dark"] .dropdown {
+  background: var(--bg-card);
+  border-color: var(--border-color);
+}
+
+[data-theme="dark"] .dropdown-item {
+  color: var(--text-secondary);
+}
+
+[data-theme="dark"] .dropdown-item:hover {
+  background: var(--hover-bg);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .logout,
+[data-theme="dark"] .logout:hover {
+  color: var(--danger-text);
+}
+
+[data-theme="dark"] .welcome {
+  background: var(--bg-tertiary);
+  color: var(--primary-color);
+}

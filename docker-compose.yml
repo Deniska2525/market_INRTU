@@ -1,0 +1,120 @@
+# Витрина разработок вуза. Запуск: см. README.md и docs/DEPLOY.md.
+#
+# Сети:
+#   db_net  - internal: в ней только база и backend, выхода в интернет нет;
+#   app_net - backend (ему нужен выход к ИИ-провайдеру) и web.
+# Наружу публикуется ровно один порт: web на 127.0.0.1. Дальше его выводит в интернет
+# прокси хоста с TLS (Caddy или nginx вуза, см. deploy/Caddyfile.example).
+name: showcase
+
+# Ротация журналов: без ограничения логи контейнеров растут бесконечно и забивают диск
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      # Суперпользователь БД (postgres) нужен только для администрирования и бэкапов;
+      # приложение работает под ограниченной ролью showcase_app (db/init/01-app-role.sh)
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets: [db_password, db_app_password]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    networks: [db_net]
+    logging: *default-logging
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      # Проверка по TCP: временный сервер на этапе инициализации слушает только сокет,
+      # и backend не успеет стартовать до создания роли и базы
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U showcase_app -d showcase"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ENV: ${ENV:-production}
+      FRONTEND_URL: ${FRONTEND_URL:-}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      COOKIE_SECURE: ${COOKIE_SECURE:-}
+      # Подключение к БД: пароль читается из файла секрета (config.build_database_url)
+      DB_HOST: db
+      DB_NAME: showcase
+      DB_USER: showcase_app
+      DB_SSLMODE: disable      # трафик идёт внутри изолированной сети db_net
+      DB_PASSWORD_FILE: /run/secrets/db_app_password
+      SECRET_KEY_FILE: /run/secrets/secret_key
+      SUPERUSER_PASSWORD_FILE: /run/secrets/superuser_password
+      AI_API_KEY_FILE: /run/secrets/ai_api_key
+      SUPERUSER_USERNAME: ${SUPERUSER_USERNAME:-admin}
+      SUPERUSER_EMAIL: ${SUPERUSER_EMAIL:-admin@example.edu}
+      SEED_DEMO_USERS: ${SEED_DEMO_USERS:-}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
+      SEED_USER_PASSWORD: ${SEED_USER_PASSWORD:-}
+      AI_BASE_URL: ${AI_BASE_URL:-https://openrouter.ai/api/v1}
+      AI_MODEL: ${AI_MODEL:-google/gemma-4-31b-it:free}
+      AI_FALLBACK_MODELS: ${AI_FALLBACK_MODELS:-}
+      AI_TIMEOUT_SECONDS: ${AI_TIMEOUT_SECONDS:-25}
+      MAX_IMAGE_MB: ${MAX_IMAGE_MB:-5}
+      # Порт backend недоступен снаружи: до него доходит только web, который ЗАМЕНЯЕТ
+      # X-Forwarded-For на настоящий адрес клиента. Поэтому в этой сети доверять можно всем.
+      FORWARDED_ALLOW_IPS: "*"
+    secrets: [db_app_password, secret_key, superuser_password, ai_api_key]
+    volumes:
+      - media:/app/data
+    networks: [db_net, app_net]
+    logging: *default-logging
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    # Образ уже содержит HEALTHCHECK (процесс жив), статус виден в `docker compose ps`
+
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      # Только localhost: наружу выводит прокси хоста с TLS
+      - "127.0.0.1:${HTTP_PORT:-8080}:8080"
+    networks: [app_net]
+    logging: *default-logging
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+secrets:
+  db_password:
+    file: ./secrets/db_password
+  db_app_password:
+    file: ./secrets/db_app_password
+  secret_key:
+    file: ./secrets/secret_key
+  superuser_password:
+    file: ./secrets/superuser_password
+  ai_api_key:
+    file: ./secrets/ai_api_key
+
+volumes:
+  pgdata:
+  media:
+
+networks:
+  db_net:
+    internal: true
+  app_net:

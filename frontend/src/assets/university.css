@@ -1,0 +1,60 @@
+/* Общие элементы интерфейса витрины: страницы, фильтры, сетки, таблицы, значки.
+   Префикс u- нужен, чтобы не пересекаться с остальными стилями. Только токены темы
+   (themes.css), поэтому светлая и тёмная тема работают без отдельных правил. */
+
+.u-page { max-width: 1100px; margin: 0 auto; padding: 2rem 1rem 3rem; }
+.u-page--narrow { max-width: 860px; }
+
+.u-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.u-header h1, .u-header h2 { color: var(--text-primary); }
+.u-header h1 { font-size: 1.9rem; }
+.u-subtitle { color: var(--text-muted); margin-top: 0.25rem; }
+.u-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+.u-filters { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
+.u-filters select, .u-filters input {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--input-border);
+  border-radius: 8px;
+  background: var(--input-bg);
+  color: var(--text-primary);
+}
+.u-filters input { flex: 1; min-width: 200px; }
+
+.u-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; }
+
+.u-surface { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 14px; }
+
+.u-state { text-align: center; padding: 3rem 1rem; color: var(--text-muted); }
+.u-alert { background: var(--danger-bg); color: var(--danger-text); padding: 0.8rem 1rem; border-radius: 8px; margin-bottom: 1rem; }
+.u-notice { background: var(--info-bg); color: var(--info-text); padding: 0.8rem 1rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.92rem; }
+.u-muted { color: var(--text-muted); font-size: 0.9rem; }
+.u-hint { display: block; margin-top: 0.3rem; color: var(--text-muted); font-size: 0.85rem; }
+.u-error { display: block; margin-top: 0.3rem; color: var(--danger-text); font-size: 0.85rem; }
+
+.u-pager { display: flex; justify-content: center; align-items: center; gap: 1rem; margin-top: 1.2rem; color: var(--text-secondary); }
+
+.u-table-wrap { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; overflow-x: auto; }
+.u-table { width: 100%; border-collapse: collapse; }
+.u-table th, .u-table td { padding: 0.8rem 1rem; text-align: left; border-bottom: 1px solid var(--border-color); color: var(--text-primary); vertical-align: top; }
+.u-table th { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; background: var(--bg-secondary); }
+.u-table tr:last-child td { border-bottom: none; }
+.u-table a { color: var(--primary-color); }
+.u-col-actions { width: 120px; white-space: nowrap; text-align: right !important; }
+.u-icon-btn { display: inline-flex; align-items: center; justify-content: center; background: none; border: none; cursor: pointer; color: var(--text-secondary); padding: 0.4rem; text-decoration: none; border-radius: 6px; transition: background 0.2s, color 0.2s; }
+.u-icon-btn:hover { background: var(--hover-bg); color: var(--primary-color); }
+.u-icon-btn:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }
+.u-icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.u-chip { display: inline-block; background: var(--bg-tertiary); color: var(--text-secondary); padding: 0.15rem 0.6rem; border-radius: 999px; font-size: 0.8rem; text-decoration: none; }
+a.u-chip:hover, button.u-chip:hover { background: var(--hover-bg); color: var(--primary-color); }
+.u-chip--active { background: var(--primary-color); color: var(--on-primary); }
+.u-chips { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+
+.u-badge { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+.u-badge--success { background: var(--success-bg); color: var(--success-text); }
+.u-badge--warning { background: var(--warning-bg); color: var(--warning-text); }
+.u-badge--info { background: var(--info-bg); color: var(--info-text); }
+.u-badge--neutral { background: var(--bg-tertiary); color: var(--text-secondary); }
+
+.u-stats { display

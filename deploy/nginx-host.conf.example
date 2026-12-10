@@ -1,0 +1,29 @@
+# Вариант для сервера, где уже есть nginx на хосте и сертификат вуза.
+# Контейнер web слушает 127.0.0.1:8080 (HTTP_PORT в .env).
+server {
+    listen 80;
+    server_name showcase.example.edu;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name showcase.example.edu;
+
+    ssl_certificate     /etc/ssl/showcase/fullchain.pem;
+    ssl_certificate_key /etc/ssl/showcase/privkey.pem;
+
+    # Верхний предел тела запроса; точное ограничение (6 МБ) задаёт контейнер web
+    client_max_body_size 8m;
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_set_header Host $host;
+        # Перезаписываем, а не дописываем: контейнер web опирается на этот заголовок
+        # при определении адреса клиента для ограничений частоты
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 150s;
+    }
+}
