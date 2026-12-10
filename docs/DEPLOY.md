@@ -212,6 +212,7 @@ PY
 
 | Симптом | Причина и решение |
 |---|---|
+| `Permission denied` при запуске `./scripts/….sh` | репозиторий загружен без бита исполняемости (веб-интерфейс GitHub, Windows). Запускайте через `bash scripts/gen-secrets.sh` либо закрепите права в git: `git update-index --chmod=+x scripts/*.sh db/init/01-app-role.sh` |
 | `backend` перезапускается, в логе «SECRET_KEY…» | файл `secrets/secret_key` пуст или короче 32 символов: `./scripts/gen-secrets.sh --force` пересоздаст **все** секреты, поэтому для одного файла перезапишите его вручную: `openssl rand -hex 32 > secrets/secret_key` |
 | `backend` не может подключиться к базе, «password authentication failed» | том БД создан с другим паролем (роль создаётся один раз). Либо верните прежний `secrets/db_app_password`, либо смените пароль роли командой из раздела 9 |
 | Не создалась роль/база | init-скрипт выполняется только на пустом томе. Для чистого старта: `docker compose down -v` (данные будут удалены!) |

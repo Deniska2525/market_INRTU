@@ -8,10 +8,6 @@
         </p>
       </div>
       <div class="u-actions">
-        <router-link to="/manage/inquiries" class="btn btn-secondary">
-          <AppIcon name="inbox" :size="16" />
-          Заявки<span v-if="stats && stats.inquiries_new" class="count">{{ stats.inquiries_new }}</span>
-        </router-link>
         <router-link to="/manage/cards/new" class="btn btn-primary">
           <AppIcon name="plus" :size="16" />
           Новая карточка
@@ -196,16 +192,4 @@ onMounted(async () => {
 .title { color: var(--text-primary); font-weight: 600; text-decoration: none; }
 .title:hover { color: var(--primary-color); }
 .summary { margin-top: 0.15rem; max-width: 460px; }
-.count {
-  display: inline-block;
-  margin-left: 0.4rem;
-  min-width: 1.3rem;
-  padding: 0 0.35rem;
-  border-radius: 999px;
-  background: var(--danger-text);
-  color: #fff;
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-align: center;
-}
 </style>

@@ -57,4 +57,107 @@ a.u-chip:hover, button.u-chip:hover { background: var(--hover-bg); color: var(--
 .u-badge--info { background: var(--info-bg); color: var(--info-text); }
 .u-badge--neutral { background: var(--bg-tertiary); color: var(--text-secondary); }
 
-.u-stats { display
+/* ---- Служебное ---- */
+/* Визуально скрытый текст для скринридеров (подписи полей, у которых есть placeholder) */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- Карточки статистики: число и подпись по центру ---- */
+.u-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; margin-bottom: 1.5rem; }
+.u-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 1.1rem 0.75rem;
+  text-align: center;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+.u-stat strong { font-size: 1.9rem; line-height: 1.1; font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.u-stat span { font-size: 0.85rem; line-height: 1.3; }
+a.u-stat:hover { border-color: var(--primary-color); box-shadow: var(--shadow-sm); transform: translateY(-1px); }
+a.u-stat:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+/* ---- Формы ---- */
+.u-form { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.5rem; }
+.u-form h3 { margin: 1.75rem 0 1rem; padding-bottom: 0.5rem; font-size: 1.05rem; color: var(--text-primary); border-bottom: 1px solid var(--border-color); }
+.u-form h3:first-child { margin-top: 0; }
+.u-row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1rem; }
+.u-form-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.5rem; }
+.u-check { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1.5rem; color: var(--text-secondary); cursor: pointer; }
+.u-check input { width: auto; margin: 0; accent-color: var(--primary-color); }
+@media (max-width: 640px) { .u-row2 { grid-template-columns: 1fr; } }
+
+/* ---- Рабочая область сотрудников: меню слева, содержимое справа (ConsoleLayout.vue) ---- */
+.console {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 1.5rem 2rem 3rem;
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+/* Меню закреплено под шапкой сайта; высота шапки измеряется в NavBar.vue (--nav-height),
+   поэтому меню не наезжает на неё ни при какой ширине экрана */
+.console__side {
+  position: sticky;
+  top: calc(var(--nav-height, 4.25rem) + 1rem);
+  max-height: calc(100vh - var(--nav-height, 4.25rem) - 2rem);
+  overflow-y: auto;
+  padding: 1rem 0.75rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+}
+.console__scope { padding: 0.15rem 0.75rem 0.9rem; margin-bottom: 0.25rem; border-bottom: 1px solid var(--border-color); }
+.console__scope-title { font-weight: 700; color: var(--text-primary); }
+.console__scope-sub { margin-top: 0.1rem; font-size: 0.82rem; color: var(--text-muted); overflow-wrap: anywhere; }
+.console__group { margin: 1rem 0.75rem 0.35rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
+.console__list { list-style: none; display: flex; flex-direction: column; gap: 0.15rem; }
+.console__link {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: background 0.15s, color 0.15s;
+}
+.console__link:hover { background: var(--hover-bg); color: var(--text-primary); }
+.console__link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.console__link.is-active { background: var(--primary-light); color: var(--primary-color); font-weight: 600; box-shadow: inset 3px 0 0 var(--primary-color); }
+.console__badge { margin-left: auto; min-width: 1.4rem; padding: 0 0.4rem; border-radius: 999px; background: var(--danger-text); color: #fff; font-size: 0.75rem; font-weight: 700; line-height: 1.4rem; text-align: center; }
+
+.console__main { min-width: 0; }
+/* Страницы раздела растягиваются на всю область, формы остаются читаемой ширины */
+.console__main .u-page { max-width: none; margin: 0; padding: 0; }
+.console__main .u-page--narrow { max-width: 860px; }
+.console__main .u-header h1 { font-size: 1.6rem; }
+
+/* Узкие экраны: меню превращается в горизонтальную полосу над содержимым и прокручивается вместе со страницей */
+@media (max-width: 900px) {
+  .console { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: 1rem 1rem 2rem; }
+  .console__side { position: static; max-height: none; overflow: visible; padding: 0.4rem; }
+  .console__scope, .console__group { display: none; }
+  .console__nav { display: flex; gap: 0.25rem; overflow-x: auto; }
+  .console__list { flex-direction: row; gap: 0.25rem; }
+  .console__link { white-space: nowrap; }
+}

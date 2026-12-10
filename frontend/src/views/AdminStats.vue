@@ -2,7 +2,7 @@
   <div>
     <div class="u-header">
       <div>
-        <h2>Обзор</h2>
+        <h1>Обзор</h1>
         <p class="u-subtitle">Состояние витрины разработок</p>
       </div>
     </div>

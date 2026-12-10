@@ -12,7 +12,7 @@ const ProfileView = () => import('../views/ProfileView.vue')
 const ManageCardsView = () => import('../views/ManageCardsView.vue')
 const ManageCardFormView = () => import('../views/ManageCardFormView.vue')
 const ManageInquiriesView = () => import('../views/ManageInquiriesView.vue')
-const AdminDashboard = () => import('../views/AdminDashboard.vue')
+const ConsoleLayout = () => import('../components/ConsoleLayout.vue')
 const AdminStats = () => import('../views/AdminStats.vue')
 const AdminFaculties = () => import('../views/AdminFaculties.vue')
 const AdminUsers = () => import('../views/AdminUsers.vue')
@@ -31,16 +31,24 @@ const router = createRouter({
     { path: '/register', name: 'register', component: RegisterView, meta: { guest: true } },
     { path: '/profile', name: 'profile', component: ProfileView, meta: { auth: true } },
 
-    // Сотрудники: суперадмин и администраторы факультетов (с назначенным факультетом)
-    { path: '/manage', name: 'manage', component: ManageCardsView, meta: { auth: true, staff: true } },
-    { path: '/manage/cards/new', name: 'manage-card-new', component: ManageCardFormView, meta: { auth: true, staff: true } },
-    { path: '/manage/cards/:id(\\d+)', name: 'manage-card-edit', component: ManageCardFormView, meta: { auth: true, staff: true } },
-    { path: '/manage/inquiries', name: 'manage-inquiries', component: ManageInquiriesView, meta: { auth: true, staff: true } },
+    // Рабочая область сотрудников: общий макет с меню слева (ConsoleLayout).
+    // /manage: суперадмин и администраторы факультетов (с назначенным факультетом)
+    {
+      path: '/manage',
+      component: ConsoleLayout,
+      meta: { auth: true, staff: true },
+      children: [
+        { path: '', name: 'manage', component: ManageCardsView },
+        { path: 'cards/new', name: 'manage-card-new', component: ManageCardFormView },
+        { path: 'cards/:id(\\d+)', name: 'manage-card-edit', component: ManageCardFormView },
+        { path: 'inquiries', name: 'manage-inquiries', component: ManageInquiriesView }
+      ]
+    },
 
-    // Администрирование вуза: только суперадмин
+    // /admin: администрирование вуза, только суперадмин
     {
       path: '/admin',
-      component: AdminDashboard,
+      component: ConsoleLayout,
       meta: { auth: true, superuser: true },
       children: [
         { path: '', name: 'admin', component: AdminStats },

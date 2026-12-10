@@ -1,5 +1,5 @@
 <template>
-  <nav class="navbar" aria-label="Основная навигация">
+  <nav ref="navEl" class="navbar" aria-label="Основная навигация">
     <div class="nav-container">
       <router-link to="/" class="logo">Витрина разработок вуза</router-link>
 
@@ -31,6 +31,7 @@
 </template>
 
 <script setup>
+import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { useAuthStore } from '../stores/auth'
 import { useRouter } from 'vue-router'
 import { useNotify } from '../composables/useNotify'
@@ -40,6 +41,18 @@ import ThemeToggle from './ThemeToggle.vue'
 const authStore = useAuthStore()
 const router = useRouter()
 const notify = useNotify()
+
+// Шапка закреплена при прокрутке. Её реальную высоту (она меняется на узких экранах)
+// публикуем в --nav-height, чтобы закреплённые элементы страниц стояли ровно под ней.
+const navEl = ref(null)
+let navObserver = null
+onMounted(() => {
+  const publish = () => document.documentElement.style.setProperty('--nav-height', `${navEl.value.offsetHeight}px`)
+  publish()
+  navObserver = new ResizeObserver(publish)
+  navObserver.observe(navEl.value)
+})
+onBeforeUnmount(() => navObserver?.disconnect())
 
 const logout = async () => {
   await authStore.logout()

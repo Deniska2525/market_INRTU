@@ -47,7 +47,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Секреты и настройки для проверки
         run: |
-          ./scripts/gen-secrets.sh
+          bash scripts/gen-secrets.sh
           cp .env.example .env
       - name: Конфигурация compose корректна
         run: docker compose config -q

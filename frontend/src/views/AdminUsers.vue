@@ -2,7 +2,7 @@
   <div>
     <div class="u-header">
       <div>
-        <h2>Пользователи</h2>
+        <h1>Пользователи</h1>
         <p class="u-subtitle">Администраторов факультетов создаёт и назначает суперадмин</p>
       </div>
       <button class="btn btn-primary" @click="openCreate">

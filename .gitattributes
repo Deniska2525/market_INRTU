@@ -1,0 +1,4 @@
+# Скрипты запускаются в Linux: переводы строк CRLF ломают их ("bad interpreter", "\r: command not found")
+*.sh text eol=lf
+Dockerfile text eol=lf
+*.conf text eol=lf

@@ -2,7 +2,7 @@
   <div>
     <div class="u-header">
       <div>
-        <h2>Факультеты</h2>
+        <h1>Факультеты</h1>
         <p class="u-subtitle">Карточки и администраторы привязываются к факультету</p>
       </div>
       <button class="btn btn-primary" @click="openCreate">
