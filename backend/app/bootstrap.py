@@ -13,9 +13,9 @@ import logging
 
 from sqlalchemy import text
 
-from . import models  # noqa: F401  (регистрирует таблицы в Base до create_all)
+from . import database, models  # noqa: F401  (models регистрирует таблицы в Base до create_all)
 from . import university_seed
-from .database import Base, SessionLocal, engine
+from .database import Base
 from .schema_sync import sync_schema
 
 logger = logging.getLogger("bootstrap")
@@ -24,6 +24,7 @@ _LOCK_ID = 727001  # произвольное число, общее для вс
 
 
 def bootstrap_database() -> None:
+    engine = database.engine  # берём в момент вызова: тесты подменяют движок
     use_lock = engine.dialect.name == "postgresql"
     lock_conn = engine.connect() if use_lock else None
     try:
@@ -33,11 +34,8 @@ def bootstrap_database() -> None:
         Base.metadata.create_all(bind=engine)
         # create_all не добавляет колонки в существующие таблицы: это делает sync_schema
         sync_schema(engine, Base)
-        db = SessionLocal()
-        try:
+        with database.session_scope() as db:
             university_seed.run(db)
-        finally:
-            db.close()
     finally:
         if lock_conn is not None:
             # Блокировка сессионная, а соединение вернётся в пул: снимаем её явно

@@ -56,7 +56,7 @@ api.interceptors.response.use(
         if (original.headers?.Authorization) {
           try {
             useNotificationStore().push({ type: 'warning', message: 'Сессия истекла. Войдите снова, чтобы продолжить.' })
-          } catch (e) { /* хранилище ещё не готово — тост не критичен */ }
+          } catch { /* хранилище ещё не готово — тост не критичен */ }
         }
       }
     }

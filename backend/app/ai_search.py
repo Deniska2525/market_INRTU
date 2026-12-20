@@ -109,6 +109,12 @@ def ai_available() -> bool:
     return bool(_api_key())
 
 
+def create_client(api_key: str) -> OpenAI:
+    """Фабрика клиента провайдера. Единственное место, где создаётся OpenAI(): тесты подменяют
+    её заглушкой (monkeypatch.setattr(ai_search, "create_client", ...)) и не ходят в сеть."""
+    return OpenAI(api_key=api_key, base_url=AI_BASE_URL, timeout=AI_TIMEOUT_SECONDS, max_retries=1)
+
+
 def _published_docs(db: Session) -> list:
     cards = (
         db.query(models.Card)
@@ -210,7 +216,7 @@ def ai_search(query: str, db: Session) -> dict:
         raise RuntimeError("AI_API_KEY не задана")
 
     docs = _published_docs(db)
-    client = OpenAI(api_key=api_key, base_url=AI_BASE_URL, timeout=AI_TIMEOUT_SECONDS, max_retries=1)
+    client = create_client(api_key)
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT + _catalog_context(docs)},
         {"role": "user", "content": query},

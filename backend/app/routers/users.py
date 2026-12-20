@@ -130,7 +130,7 @@ def update_user(
     current_user: models.User = Depends(auth.get_current_active_user)
 ):
     """Обновить данные текущего пользователя"""
-    updates = user_update.dict(exclude_unset=True)
+    updates = user_update.model_dump(exclude_unset=True)
     if updates.get("email") is None:
         updates.pop("email", None)  # email: null не должен стирать адрес
     elif updates["email"] != current_user.email:

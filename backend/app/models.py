@@ -5,10 +5,15 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship, deferred
-from datetime import datetime
+from . import clock
 from .database import Base
 
 # На PostgreSQL храним как JSONB, на остальных СУБД — как обычный JSON
+def _now():
+    # через атрибут модуля, чтобы тесты могли подменить время (см. clock.py)
+    return clock.utcnow()
+
+
 JSONType = JSON().with_variant(JSONB(), "postgresql")
 
 
@@ -20,7 +25,7 @@ class Faculty(Base):
     name = Column(String, unique=True, index=True, nullable=False)
     short_name = Column(String, nullable=True)
     description = Column(Text, nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=_now)
 
     cards = relationship("Card", back_populates="faculty")
     users = relationship("User", back_populates="faculty")
@@ -38,7 +43,7 @@ class User(Base):
     full_name = Column(String, nullable=True)
     role = Column(String, default="user")
     is_active = Column(Boolean, default=True)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=_now)
     bio = Column(Text, nullable=True)
     avatar_url = Column(String, nullable=True)
     last_login = Column(DateTime, nullable=True)
@@ -63,7 +68,7 @@ class RefreshToken(Base):
     token_hash = Column(String, unique=True, index=True)
     expires_at = Column(DateTime)
     revoked = Column(Boolean, default=False)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=_now)
 
     user = relationship("User")
 
@@ -103,8 +108,8 @@ class Card(Base):
     contact_phone = Column(String, nullable=True)
     website = Column(String, nullable=True)
     author_id = Column(Integer, ForeignKey("users.id"), nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=_now)
+    updated_at = Column(DateTime, default=_now, onupdate=_now)
     published_at = Column(DateTime, nullable=True)
 
     faculty = relationship("Faculty", back_populates="cards")
@@ -127,8 +132,8 @@ class Inquiry(Base):
     message = Column(Text, nullable=False)
     status = Column(String, default="new", index=True)  # new | in_progress | done
     user_id = Column(Integer, ForeignKey("users.id"), nullable=True)  # если автор заявки вошёл в систему
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=_now)
+    updated_at = Column(DateTime, default=_now, onupdate=_now)
 
     card = relationship("Card", back_populates="inquiries")
 
@@ -146,7 +151,7 @@ class MediaFile(Base):
     size = Column(BigInteger, default=0)
     sha256 = Column(String, nullable=True)
     owner_id = Column(Integer, ForeignKey("users.id"), nullable=True, index=True)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=_now)
     # Содержимое изображения при MEDIA_STORAGE=db (иначе файл лежит на диске). deferred: в списках
     # файлов содержимое не загружается, только при выдаче самой картинки
     data = deferred(Column(LargeBinary, nullable=True))
