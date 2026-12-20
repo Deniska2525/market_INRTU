@@ -26,3 +26,9 @@ backend/data/
 # Секреты и резервные копии: в репозиторий не попадают никогда
 secrets/
 backups/
+
+# покрытие тестами
+coverage/
+.coverage
+htmlcov/
+.pytest_cache/

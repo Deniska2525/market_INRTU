@@ -58,16 +58,27 @@ const available = computed(() => {
     .slice(0, 8)
 })
 
-function add(text) {
-  const tag = normalizeTagInput(text)
-  if (!tag) return
-  if (tag.length > MAX_TAG_LENGTH) {
-    error.value = `Тег длиннее ${MAX_TAG_LENGTH} символов`
-    return
+// Несколько тегов сразу (вставка «а, б, в») собираются в один список и эмитятся одним событием:
+// props.modelValue обновится только после того, как родитель обработает событие, поэтому
+// последовательные emit от старого значения теряли бы все теги, кроме последнего.
+function addMany(texts) {
+  let next = [...props.modelValue]
+  for (const text of texts) {
+    const tag = normalizeTagInput(text)
+    if (!tag) continue
+    if (tag.length > MAX_TAG_LENGTH) {
+      error.value = `Тег длиннее ${MAX_TAG_LENGTH} символов`
+      continue
+    }
+    error.value = ''
+    if (next.includes(tag) || next.length >= props.max) continue
+    next.push(tag)
   }
-  error.value = ''
-  if (props.modelValue.includes(tag) || props.modelValue.length >= props.max) return
-  emit('update:modelValue', [...props.modelValue, tag])
+  if (next.length !== props.modelValue.length) emit('update:modelValue', next)
+}
+
+function add(text) {
+  addMany([text])
 }
 
 function remove(tag) {
@@ -84,7 +95,7 @@ function onInput() {
   if (!draft.value.includes(',')) return
   const parts = draft.value.split(',')
   draft.value = parts.pop()
-  parts.forEach(add)
+  addMany(parts)
 }
 
 function onKeydown(event) {

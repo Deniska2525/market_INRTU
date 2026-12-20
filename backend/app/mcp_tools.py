@@ -13,10 +13,11 @@ MCP-хосты) могли искать разработки напрямую. �
 from typing import Optional
 
 from mcp.server.fastmcp import FastMCP
+from mcp.server.transport_security import TransportSecuritySettings
 from sqlalchemy.orm import joinedload
 
 from . import models
-from .database import SessionLocal
+from .database import session_scope
 from .search import SearchDoc, html_to_text, rank
 
 mcp = FastMCP(
@@ -32,6 +33,11 @@ mcp = FastMCP(
     streamable_http_path="/",
     stateless_http=True,
     json_response=True,
+    # По умолчанию FastMCP пускает только Host вида localhost:* (защита локальных серверов от
+    # DNS-rebinding), и за nginx с боевым доменом каждый запрос к /mcp получал бы 421
+    # «Invalid Host header». Наш сервер публичный, без авторизации и cookie, только чтение:
+    # защита здесь не нужна и лишь ломала бы подключение внешних агентов.
+    transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False),
 )
 
 
@@ -49,8 +55,7 @@ def search_cards(query: str, faculty: Optional[str] = None, limit: int = 10) -> 
 
     query — запрос обычными словами; faculty — часть названия факультета (необязательно).
     """
-    db = SessionLocal()
-    try:
+    with session_scope() as db:
         wanted = (faculty or "").strip().lower()
         docs = [
             SearchDoc(c.id, c.title, c.summary, html_to_text(c.description), [t.name for t in c.tags], c.faculty.name)
@@ -62,15 +67,12 @@ def search_cards(query: str, faculty: Optional[str] = None, limit: int = 10) -> 
             {"id": d.id, "title": d.title, "summary": d.summary, "faculty": d.faculty, "tags": d.tags}
             for d, _ in ranked
         ]
-    finally:
-        db.close()
 
 
 @mcp.tool()
 def list_faculties() -> list[dict]:
     """Возвращает факультеты и число опубликованных карточек у каждого."""
-    db = SessionLocal()
-    try:
+    with session_scope() as db:
         counts = {}
         for card in _published(db).all():
             counts[card.faculty_id] = counts.get(card.faculty_id, 0) + 1
@@ -78,15 +80,12 @@ def list_faculties() -> list[dict]:
             {"id": f.id, "name": f.name, "short_name": f.short_name, "cards": counts.get(f.id, 0)}
             for f in db.query(models.Faculty).order_by(models.Faculty.name)
         ]
-    finally:
-        db.close()
 
 
 @mcp.tool()
 def get_card(card_id: int) -> dict:
     """Возвращает опубликованную карточку целиком по её id."""
-    db = SessionLocal()
-    try:
+    with session_scope() as db:
         card = _published(db).filter(models.Card.id == card_id).first()
         if card is None:
             return {"error": f"Карточка с id={card_id} не найдена"}
@@ -102,5 +101,3 @@ def get_card(card_id: int) -> dict:
             "contact_email": card.contact_email,
             "website": card.website,
         }
-    finally:
-        db.close()

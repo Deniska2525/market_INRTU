@@ -104,7 +104,7 @@ def update_user(
 
     updates = payload.model_dump(exclude_unset=True)
 
-    new_role = updates.get("role", user.role)
+    new_role = updates.get("role") or user.role  # "role": null не стирает роль
     new_faculty = updates["faculty_id"] if "faculty_id" in updates else user.faculty_id
     if new_role == "admin":
         if new_faculty is None:

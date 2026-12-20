@@ -194,14 +194,33 @@ npm run dev
 ## Тесты и CI
 
 ```bash
-cd backend && python -m unittest discover -s tests -v          # 44 теста: права, поиск, теги, очистка HTML, загрузки, конфигурация
-cd frontend && node --test src/utils/*.test.mjs                # 16 тестов: уведомления, форматирование, ошибки
+# backend: pytest + pytest-cov, SQLite в памяти, заглушка клиента OpenAI (сеть и ключи не нужны)
+cd backend && pip install -r requirements-dev.txt
+python -m pytest --cov=app --cov-report=term-missing --cov-fail-under=85
+
+# frontend: Vitest + Vue Test Utils + jsdom
+cd frontend && npm ci
+npm test                  # быстрый прогон
+npm run test:coverage     # с покрытием; пороги 70% заданы в vitest.config.js
 ```
 
-Тесты не требуют установленных зависимостей. В GitHub Actions (`.github/workflows/ci.yml`) при каждом коммите
-выполняются: автотесты, сборка фронтенда, аудит зависимостей, проверка конфигурации compose, сборка образов и
-сквозная проверка (контейнеры поднимаются, `/api/ready` отвечает, документация API закрыта, заголовки
-безопасности на месте).
+Что покрыто. Backend: матрица «роль × метод API» по таблице прав (посетитель, пользователь, админ факультета,
+админ чужого факультета, админ без факультета, суперадмин), вход и блокировка после 5 ошибок, ротация
+refresh-токена, карточки/заявки/факультеты/теги/admin/media, ИИ-поиск с заглушкой (цикл инструмента, выдуманный id,
+запасной режим, перебор `AI_FALLBACK_MODELS`, таймаут), seed/bootstrap/schema_sync, MCP, `/health`, `/ready`.
+Frontend: хранилища, перехватчик 401 в `services/api.js`, охранник роутера по ролям, composables, компоненты и
+обзорные тесты страниц с подставным слоем сервисов.
+
+Как устроены тесты. `tests/conftest.py` выставляет окружение **до** импорта `app`, создаёт чистую SQLite на каждый
+тест (`StaticPool`), подменяет `get_db`, выключает rate limiter и даёт фабрики данных. Время берётся из
+`app/clock.py` (`clock.utcnow()`), поэтому его можно «заморозить» фикстурой `frozen_clock`. Клиент OpenAI
+создаётся в `ai_search.create_client()` — тесты подменяют эту фабрику. Сессии вне запросов берутся через
+`database.session_scope()`.
+
+В GitHub Actions (`.github/workflows/ci.yml`) при каждом коммите выполняются: автотесты с порогами покрытия
+(backend `--cov-fail-under=85`, frontend thresholds 70), сборка фронтенда, аудит зависимостей, проверка
+конфигурации compose, сборка образов и сквозная проверка (контейнеры поднимаются, `/api/ready` отвечает,
+документация API закрыта, заголовки безопасности на месте).
 
 ## Структура репозитория
 

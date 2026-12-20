@@ -13,7 +13,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload
 
-from .. import auth, models, schemas
+from .. import auth, clock, models, schemas
 from ..database import get_db
 from ..permissions import FacultyAccessError, can_manage_faculty, can_view_card, resolve_card_faculty
 from ..sanitize import safe_url, sanitize_html
@@ -243,7 +243,7 @@ def create_card(
 ):
     fields, tag_names = _prepare(db, user, payload, current_faculty_id=None, existing_media=set())
     card = models.Card(author_id=user.id, **fields)
-    card.published_at = datetime.utcnow() if fields["status"] == "published" else None
+    card.published_at = clock.utcnow() if fields["status"] == "published" else None
     db.add(card)
     db.flush()
     _apply_tags(db, card, tag_names)
@@ -267,7 +267,7 @@ def update_card(
         setattr(card, key, value)
     if fields["status"] == "published":
         if not was_published:
-            card.published_at = datetime.utcnow()
+            card.published_at = clock.utcnow()
     else:
         card.published_at = None
     _apply_tags(db, card, tag_names)
@@ -285,7 +285,7 @@ def set_card_status(
     """Быстро опубликовать карточку или вернуть в черновики (без правки остальных полей)."""
     card = _get_manageable(db, card_id, user)
     if payload.status == "published" and card.status != "published":
-        card.published_at = datetime.utcnow()
+        card.published_at = clock.utcnow()
     elif payload.status != "published":
         card.published_at = None
     card.status = payload.status

@@ -13,11 +13,10 @@
 """
 import html
 import logging
-from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from . import models
+from . import clock, models
 from .auth import get_password_hash
 from .config import get_env, is_production
 from .sanitize import sanitize_html
@@ -171,7 +170,7 @@ def _seed_faculties_and_cards(db: Session, author_id) -> list:
     db.flush()
 
     tags = {}
-    now = datetime.utcnow()
+    now = clock.utcnow()
     for faculty_index, title, summary, paragraphs, tag_names, readiness, status, contact in CARDS:
         card = models.Card(
             faculty_id=faculties[faculty_index].id,

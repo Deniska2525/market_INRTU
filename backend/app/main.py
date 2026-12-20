@@ -9,7 +9,7 @@ from sqlalchemy import text
 
 from .bootstrap import bootstrap_database
 from .config import get_env, is_production
-from .database import engine
+from . import database
 from .mcp_tools import mcp
 from .rate_limit import limiter
 from .routers import admin, ai_search, cards, faculties, inquiries, media, tags, users
@@ -94,7 +94,7 @@ def health_check():
 def readiness_check():
     """Readiness: приложение может обслуживать запросы (база отвечает). Для мониторинга."""
     try:
-        with engine.connect() as conn:
+        with database.engine.connect() as conn:
             conn.execute(text("SELECT 1"))
     except Exception:  # noqa: BLE001
         logger.exception("Проверка готовности: база недоступна")

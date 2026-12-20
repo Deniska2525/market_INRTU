@@ -1,14 +1,14 @@
 import hashlib
 import logging
 import secrets
-from datetime import datetime, timedelta
+from datetime import timedelta
 from typing import Optional
 from jose import JWTError, jwt
 from passlib.context import CryptContext
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
-from . import models, schemas
+from . import clock, models, schemas
 from .config import get_env, is_production
 from .database import get_db
 
@@ -63,8 +63,8 @@ def authenticate_user(db: Session, username: str, password: str):
         pwd_context.dummy_verify()
         return None
 
-    if user.locked_until and user.locked_until > datetime.utcnow():
-        minutes_left = int((user.locked_until - datetime.utcnow()).total_seconds() // 60) + 1
+    if user.locked_until and user.locked_until > clock.utcnow():
+        minutes_left = int((user.locked_until - clock.utcnow()).total_seconds() // 60) + 1
         raise HTTPException(
             status_code=status.HTTP_423_LOCKED,
             detail=f"Аккаунт временно заблокирован. Попробуйте через {minutes_left} мин.",
@@ -73,16 +73,20 @@ def authenticate_user(db: Session, username: str, password: str):
     if not verify_password(password, user.hashed_password):
         user.failed_login_attempts = (user.failed_login_attempts or 0) + 1
         if user.failed_login_attempts >= MAX_FAILED_LOGINS:
-            user.locked_until = datetime.utcnow() + timedelta(minutes=LOCKOUT_MINUTES)
+            user.locked_until = clock.utcnow() + timedelta(minutes=LOCKOUT_MINUTES)
             user.failed_login_attempts = 0
         db.commit()
+        return None
+
+    if not user.is_active:
+        # Отключённому аккаунту токены не выдаём (раньше вход проходил, а дальше всё отвечало 400)
         return None
 
     # Успешный вход: сброс счётчика, обновление last_login,
     # перехеширование пароля, если он в устаревшем формате (sha256_crypt -> bcrypt)
     user.failed_login_attempts = 0
     user.locked_until = None
-    user.last_login = datetime.utcnow()
+    user.last_login = clock.utcnow()
     if pwd_context.needs_update(user.hashed_password):
         user.hashed_password = pwd_context.hash(password)
     db.commit()
@@ -101,7 +105,7 @@ def create_refresh_token(db: Session, user: models.User) -> str:
     db.add(models.RefreshToken(
         user_id=user.id,
         token_hash=_hash_refresh_token(raw_token),
-        expires_at=datetime.utcnow() + timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS),
+        expires_at=clock.utcnow() + timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS),
     ))
     db.commit()
     return raw_token
@@ -110,7 +114,7 @@ def get_user_by_refresh_token(db: Session, raw_token: str) -> Optional[models.Us
     token = db.query(models.RefreshToken).filter(
         models.RefreshToken.token_hash == _hash_refresh_token(raw_token)
     ).first()
-    if not token or token.revoked or token.expires_at < datetime.utcnow():
+    if not token or token.revoked or token.expires_at < clock.utcnow():
         return None
     return db.query(models.User).filter(models.User.id == token.user_id).first()
 
@@ -134,9 +138,9 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):
     """Создает JWT токен"""
     to_encode = data.copy()
     if expires_delta:
-        expire = datetime.utcnow() + expires_delta
+        expire = clock.utcnow() + expires_delta
     else:
-        expire = datetime.utcnow() + timedelta(minutes=15)
+        expire = clock.utcnow() + timedelta(minutes=15)
     to_encode.update({"exp": expire})
     encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
     return encoded_jwt

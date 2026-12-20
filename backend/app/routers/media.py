@@ -19,20 +19,35 @@ from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
 from .. import auth, models, schemas, uploads
-from ..database import SessionLocal, get_db
+from ..config import get_env
+from ..database import get_db, session_scope
 
 router = APIRouter(prefix="/media", tags=["media"])
 
-# Каталог лежит в томе ./backend/data, поэтому файлы переживают пересборку контейнера.
-# «or»: docker-compose передаёт незаданные переменные как пустые строки.
-MEDIA_DIR = Path(os.getenv("MEDIA_DIR") or "/app/data/media")
-MAX_IMAGE_BYTES = int(float(os.getenv("MAX_IMAGE_MB") or 5) * 1024 * 1024)
-MAX_FILE_BYTES = int(float(os.getenv("MAX_FILE_MB") or 500) * 1024 * 1024)
+# Настройки читаются в момент обращения, а не при импорте: так их можно менять переменными
+# окружения без перезагрузки модуля (тесты, горячая смена режима хранения).
+# Пустые значения считаются незаданными: docker-compose передаёт их как пустые строки.
 
-# disk — файлы на диске (по умолчанию, для своего сервера и локального запуска).
-# db — изображения в базе данных: нужно там, где диска нет или он стирается при перезапуске
-# (бесплатный тариф Render). Изображения небольшие (до MAX_IMAGE_MB), поэтому базе это по силам.
-USE_DB = (os.getenv("MEDIA_STORAGE") or "disk").strip().lower() == "db"
+
+def media_dir() -> Path:
+    """Каталог лежит в томе ./backend/data, поэтому файлы переживают пересборку контейнера."""
+    return Path(get_env("MEDIA_DIR", "/app/data/media"))
+
+
+def max_image_bytes() -> int:
+    return int(float(get_env("MAX_IMAGE_MB", "5")) * 1024 * 1024)
+
+
+def max_file_bytes() -> int:
+    return int(float(get_env("MAX_FILE_MB", "500")) * 1024 * 1024)
+
+
+def use_db() -> bool:
+    """disk — файлы на диске (по умолчанию, для своего сервера и локального запуска).
+    db — изображения в базе данных: нужно там, где диска нет или он стирается при перезапуске
+    (бесплатный тариф Render). Изображения небольшие (до MAX_IMAGE_MB), поэтому базе это по силам."""
+    return (get_env("MEDIA_STORAGE", "disk") or "disk").lower() == "db"
+
 
 IMAGE_HEADERS = {
     "Cache-Control": "public, max-age=31536000, immutable",
@@ -61,7 +76,7 @@ def media_out(item: models.MediaFile) -> schemas.MediaOut:
 
 def _save_record(**values) -> schemas.MediaOut:
     # Отдельная сессия: функция выполняется в потоке пула, а не в потоке запроса
-    with SessionLocal() as db:
+    with session_scope() as db:
         item = models.MediaFile(**values)
         db.add(item)
         db.commit()
@@ -91,7 +106,7 @@ async def upload_media(
         # Загрузка произвольных файлов осталась от прежней версии (маркетплейс ПО) и нигде
         # не отдаётся пользователям: только занимала бы диск. Принимаем одни изображения.
         raise HTTPException(status_code=415, detail="Допускается загрузка только изображений")
-    limit = MAX_IMAGE_BYTES if kind == "image" else MAX_FILE_BYTES
+    limit = max_image_bytes() if kind == "image" else max_file_bytes()
     too_big = HTTPException(
         status_code=413, detail=f"Файл больше допустимого размера ({limit // (1024 * 1024)} МБ)"
     )
@@ -99,7 +114,7 @@ async def upload_media(
     if declared and declared.isdigit() and int(declared) > limit:
         raise too_big
 
-    if USE_DB:
+    if use_db():
         return await _upload_to_db(request, filename, kind, owner_id, limit, too_big)
 
     ext = None
@@ -111,9 +126,10 @@ async def upload_media(
                 detail="Недопустимый тип файла. Разрешены: " + ", ".join(uploads.ALLOWED_FILE_EXTS),
             )
 
-    MEDIA_DIR.mkdir(parents=True, exist_ok=True)
+    directory = media_dir()
+    directory.mkdir(parents=True, exist_ok=True)
     token = uuid.uuid4().hex
-    tmp_path = MEDIA_DIR / f"{token}.part"
+    tmp_path = directory / f"{token}.part"
     final_path = None
     digest = hashlib.sha256()
     size = 0
@@ -144,7 +160,7 @@ async def upload_media(
             mime = "application/octet-stream"
 
         stored_name = f"{token}{ext}"
-        final_path = MEDIA_DIR / stored_name
+        final_path = directory / stored_name
         os.replace(tmp_path, final_path)
 
         return await run_in_threadpool(
@@ -228,7 +244,7 @@ def get_media_file(media_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="File not found")
     if item.data is not None:  # изображение лежит в базе
         return Response(content=bytes(item.data), media_type=item.mime_type, headers=IMAGE_HEADERS)
-    path = MEDIA_DIR / item.stored_name
+    path = media_dir() / item.stored_name
     if not path.is_file():
         raise HTTPException(status_code=404, detail="File not found")
     return FileResponse(path, media_type=item.mime_type, headers=IMAGE_HEADERS)
@@ -246,7 +262,7 @@ def delete_media(
     if _is_referenced(db, media_id):
         raise HTTPException(status_code=409, detail="Файл используется в карточке — сначала уберите его оттуда")
 
-    path = MEDIA_DIR / item.stored_name
+    path = media_dir() / item.stored_name
     db.delete(item)
     db.commit()
     path.unlink(missing_ok=True)
