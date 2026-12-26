@@ -61,7 +61,7 @@ button {
 /* Кнопки */
 .btn-primary {
   background: var(--primary-color);
-  color: white;
+  color: var(--on-primary);
 }
 
 .btn-primary:hover {
@@ -84,7 +84,7 @@ input, select, textarea {
 
 input:focus, select:focus, textarea:focus {
   border-color: var(--input-focus);
-  box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.1);
+  box-shadow: 0 0 0 3px var(--primary-glow);
 }
 
 /* Скроллбар для темной темы */
@@ -135,7 +135,7 @@ input, select, textarea {
 input:focus, select:focus, textarea:focus {
   outline: none;
   border-color: var(--input-focus);
-  box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.1);
+  box-shadow: 0 0 0 3px var(--primary-glow);
 }
 
 /* Скроллбар для темной темы */

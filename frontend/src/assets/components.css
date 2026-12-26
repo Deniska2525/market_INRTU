@@ -120,7 +120,7 @@
 .form-group textarea:focus {
   outline: none;
   border-color: var(--input-focus);
-  box-shadow: 0 0 0 3px rgba(46,204,113,0.1);
+  box-shadow: 0 0 0 3px var(--primary-glow);
 }
 
 .badge {

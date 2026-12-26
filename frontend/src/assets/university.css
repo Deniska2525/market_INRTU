@@ -144,7 +144,7 @@ a.u-stat:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2
 .console__link:hover { background: var(--hover-bg); color: var(--text-primary); }
 .console__link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .console__link.is-active { background: var(--primary-light); color: var(--primary-color); font-weight: 600; box-shadow: inset 3px 0 0 var(--primary-color); }
-.console__badge { margin-left: auto; min-width: 1.4rem; padding: 0 0.4rem; border-radius: 999px; background: var(--danger-text); color: #fff; font-size: 0.75rem; font-weight: 700; line-height: 1.4rem; text-align: center; }
+.console__badge { margin-left: auto; min-width: 1.4rem; padding: 0 0.4rem; border-radius: 999px; background: var(--danger-text); color: var(--bg-primary); font-size: 0.75rem; font-weight: 700; line-height: 1.4rem; text-align: center; }
 
 .console__main { min-width: 0; }
 /* Страницы раздела растягиваются на всю область, формы остаются читаемой ширины */
