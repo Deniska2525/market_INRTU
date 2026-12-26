@@ -9,6 +9,17 @@
     :title="themeStore.isDark ? 'Светлая тема' : 'Тёмная тема'"
     @click="themeStore.toggleTheme"
   >
+        <!-- Иконки на дорожке: ручка закрывает текущую, остаётся видна противоположная тема -->
+    <svg class="track-icon track-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+    </svg>
+    <svg class="track-icon track-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+    </svg>
+
     <span class="toggle-knob">
       <!-- Солнце: видно в светлой теме -->
       <svg class="icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -53,6 +64,19 @@ const themeStore = useThemeStore()
   outline: 2px solid var(--primary-color);
   outline-offset: 3px;
 }
+
+/* Иконки на дорожке: центры совпадают с положениями ручки (слева и справа) */
+.track-icon {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+.track-sun { left: 7px; }
+.track-moon { right: 7px; }
 
 /* Ручка с иконкой внутри */
 .toggle-knob {
