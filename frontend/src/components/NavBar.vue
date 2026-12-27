@@ -1,7 +1,7 @@
 <template>
   <nav ref="navEl" class="navbar" aria-label="Основная навигация">
     <div class="nav-container">
-      <router-link to="/" class="logo">Витрина разработок вуза</router-link>
+      <router-link to="/" class="logo">Витрина разработок ИРНИТУ</router-link>
 
       <div class="nav-links">
         <router-link to="/" class="nav-link" exact-active-class="router-link-active">Главная</router-link>
