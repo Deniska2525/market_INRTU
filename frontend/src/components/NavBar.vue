@@ -8,11 +8,13 @@
         <router-link to="/cards" class="nav-link">Каталог</router-link>
         <router-link to="/faculties" class="nav-link">Факультеты</router-link>
 
-        <router-link v-if="authStore.isStaff" to="/manage" class="nav-link staff-link">
+        <router-link
+          v-if="authStore.isStaff"
+          to="/manage"
+          class="nav-link staff-link"
+          :class="{ 'router-link-active': $route.path.startsWith('/admin') }"
+        >
           Управление
-        </router-link>
-        <router-link v-if="authStore.isSuperuser" to="/admin" class="nav-link admin-link">
-          Администрирование
         </router-link>
 
         <ThemeToggle />
@@ -104,22 +106,18 @@ const logout = async () => {
   color: var(--primary-color);
 }
 
-.admin-link {
-  color: var(--warning-text);
-}
-
 .staff-link {
   color: var(--primary-color);
 }
 
-.admin-link:hover {
-  color: #e67e22;
-}
-
 .register-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 1.1rem;
+  font-weight: 600;
   background: var(--primary-color);
   color: var(--on-primary);
-  padding: 0.5rem 1rem;
   border-radius: 8px;
 }
 

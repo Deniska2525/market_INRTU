@@ -68,22 +68,6 @@
       <template v-else>
         <section class="block">
           <div class="u-header">
-            <h2>Факультеты</h2>
-            <router-link to="/faculties" class="btn btn-secondary">Все факультеты</router-link>
-          </div>
-          <div v-if="!faculties.length" class="u-state">Факультетов пока нет.</div>
-          <div v-else class="u-chips faculty-chips">
-            <router-link
-              v-for="f in faculties"
-              :key="f.id"
-              class="u-chip faculty-chip"
-              :to="{ path: '/cards', query: { faculty_id: f.id } }"
-            >{{ f.name }} · {{ f.cards_count }}</router-link>
-          </div>
-        </section>
-
-        <section class="block">
-          <div class="u-header">
             <h2>Свежие разработки</h2>
             <router-link to="/cards" class="btn btn-secondary">Весь каталог</router-link>
           </div>
@@ -115,7 +99,6 @@ const notify = useNotify()
 const query = ref('')
 const loading = ref(false)
 const result = ref(null)
-const faculties = ref([])
 const latest = ref([])
 
 async function search() {
@@ -142,11 +125,9 @@ function reset() {
 }
 
 onMounted(async () => {
-  const [f, c] = await Promise.allSettled([
-    universityService.getFaculties(),
+  const [c] = await Promise.allSettled([
     universityService.getCards({ limit: 6 })
   ])
-  if (f.status === 'fulfilled') faculties.value = f.value
   if (c.status === 'fulfilled') latest.value = c.value
 })
 </script>
@@ -189,8 +170,6 @@ onMounted(async () => {
 
 .block { margin-bottom: 2.2rem; }
 .terms { margin-bottom: 1.2rem; display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
-.faculty-chips { gap: 0.6rem; }
-.faculty-chip { padding: 0.5rem 1rem; font-size: 0.95rem; background: var(--bg-card); border: 1px solid var(--border-color); }
 
 @media (max-width: 640px) {
   .hero h1 { font-size: 1.6rem; }
